@@ -35,8 +35,11 @@ func main() {
 		snake = Moovement(snake, direction)
 		fmt.Print("\033[H\033[2J\033[H")
 
-		for y := 0; y < height; y++ {
-			for x := 0; x < widht; x++ {
+		// * * *
+		// * * *
+		// * * *
+		for y := height; y >= 0; y-- {
+			for x := range widht {
 				if x == snake[0].x && y == snake[0].y {
 					fmt.Print("@")
 				} else if SnakeBody(snake, x, y) {
@@ -66,13 +69,14 @@ func SnakeBody(snake []point, x, y int) bool {
 func Moovement(snake []point, direction int) []point {
 	head := snake[0]
 
-	if direction == UP {
+	switch direction {
+	case UP:
 		head.y++
-	} else if direction == DOWN {
+	case DOWN:
 		head.y--
-	} else if direction == LEFT {
+	case LEFT:
 		head.x--
-	} else if direction == RIHGT {
+	case RIHGT:
 		head.x++
 	}
 
