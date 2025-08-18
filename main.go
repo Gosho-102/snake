@@ -35,9 +35,6 @@ func main() {
 	keyboard.Open()
 	defer keyboard.Close()
 
-	const widht = 40
-	const height = 20
-
 	keysEvents, _ := keyboard.GetKeys(10)
 
 	go func() {
@@ -68,7 +65,7 @@ func main() {
 
 	for {
 
-		snake = Moovement(snake, direction)
+		snake, food = Moovement(snake, direction, food)
 		fmt.Print("\033[H\033[2J\033[H")
 
 		for y := height; y >= 0; y-- {
@@ -86,6 +83,11 @@ func main() {
 			fmt.Println()
 		}
 		time.Sleep(300 * time.Millisecond)
+		if GameOver(snake) {
+			fmt.Print("\033[H\033[2J\033[H")
+			fmt.Print("GAME OVER")
+			break
+		}
 	}
 
 }
@@ -99,8 +101,9 @@ func SnakeBody(snake []point, x, y int) bool {
 	return false
 }
 
-func Moovement(snake []point, direction int) []point {
+func Moovement(snake []point, direction int, food point) ([]point, point) {
 	head := snake[0]
+	//food := FoodSpawn()
 
 	switch direction {
 	case UP:
@@ -115,8 +118,13 @@ func Moovement(snake []point, direction int) []point {
 
 	snake = append([]point{head}, snake...)
 
-	snake = snake[:len(snake)-1]
-	return snake
+	if food.x == snake[0].x && food.y == snake[0].y {
+		food = FoodSpawn()
+	} else {
+		snake = snake[:len(snake)-1]
+	}
+
+	return snake, food
 
 }
 
@@ -124,4 +132,19 @@ func FoodSpawn() point {
 	RandW := rand.IntN(widht)
 	RandH := rand.IntN(height)
 	return point{x: RandW, y: RandH}
+}
+
+func GameOver(snake []point) bool {
+	head := snake[0]
+
+	if head.y < 0 || head.y > height || head.x < 0 || head.x > widht {
+		return true
+	}
+	for i := 1; i < len(snake); i++ {
+		if head.y == snake[i].y && head.x == snake[i].x {
+			return true
+		}
+
+	}
+	return false
 }
